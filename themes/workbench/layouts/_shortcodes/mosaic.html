@@ -1,0 +1,43 @@
+{{- /*
+  사진 모자이크. 사용: {{< mosaic dir="images/2026/family" >}}
+  - assets/<dir> 안의 사진을 파일 이름순으로 모두 넣는다.
+  - 칸 크기: 첫 사진 2×2, 가로세로비 1.6 이상은 가로 2칸, 0.75 이하는 세로 2칸.
+  - 목록에는 줄인 사진(최대 720px), 클릭 미리보기에는 원본을 쓴다(동작은 workbench.js).
+  - 같은 폴더의 captions.yaml(파일이름: 설명)이 있으면 사진 설명으로 쓴다.
+  - 칸 위 설명은 CSS(data-cap)로 그린다. 글자로 넣으면 글 요약·검색 본문에 섞이기 때문.
+  - data-full: 글 카드 대표 이미지(cover.html)가 줄인 사진 대신 원본을 고르게 한다.
+*/ -}}
+{{- $dir := strings.Trim (.Get "dir") "/" -}}
+{{- $caps := dict -}}
+{{- with resources.Get (path.Join $dir "captions.yaml") -}}
+  {{- $caps = . | transform.Unmarshal -}}
+{{- end -}}
+{{- $imgs := slice -}}
+{{- range resources.Match (path.Join $dir "*") -}}
+  {{- if eq .MediaType.MainType "image" -}}{{- $imgs = $imgs | append . -}}{{- end -}}
+{{- end -}}
+{{- if not $imgs -}}
+  {{- warnf "모자이크 사진이 없음: assets/%s (%s)" $dir .Page.File.Path -}}
+{{- else -}}
+<div class="mosaic">
+  {{- range $i, $img := sort $imgs "Name" -}}
+    {{- $name := path.Base $img.Name -}}
+    {{- $cap := index $caps $name | default "" -}}
+    {{- $thumb := $img -}}
+    {{- $size := "" -}}
+    {{- $dim := "" -}}
+    {{- if in (slice "jpeg" "png") $img.MediaType.SubType -}}
+      {{- $thumb = $img.Fit "720x720 q80" -}}
+      {{- $r := div (float $img.Width) $img.Height -}}
+      {{- $size = cond (eq $i 0) "b" (cond (ge $r 1.6) "w" (cond (le $r 0.75) "t" "")) -}}
+      {{- $dim = printf "%d×%d" $img.Width $img.Height -}}
+    {{- else if eq $i 0 -}}
+      {{- $size = "b" -}}
+    {{- end }}
+  <a class="tile{{ with $size }} {{ . }}{{ end }}" href="{{ $img.RelPermalink }}" data-cap="{{ $cap }}" data-meta="{{ $name }}{{ with $dim }} · {{ . }}{{ end }}">
+    <img data-full="{{ $img.RelPermalink }}" src="{{ $thumb.RelPermalink }}" alt="{{ $cap | default $name }}"
+      {{- if ne $img.MediaType.SubType "svg" }} width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"{{ end }} loading="lazy" decoding="async">
+  </a>
+  {{- end }}
+</div>
+{{- end -}}

@@ -106,3 +106,151 @@
     input.focus();
   });
 })();
+
+// 사진 모자이크(숏코드 mosaic): 마지막 줄 채우기와 클릭 미리보기.
+// 칸은 원본 사진 링크(<a href>)라서 스크립트가 없어도 원본은 열린다.
+(function () {
+  "use strict";
+  var boxes = document.querySelectorAll(".mosaic");
+  if (!boxes.length) return;
+  var GAP = 6;
+
+  // 마지막 줄이 비면 그 줄 맨 오른쪽 사진을 넓혀 줄 끝까지 채운다(열 수가 바뀌면 다시 계산).
+  // 빈칸 메우기(dense) 배치라 DOM 순서상 마지막 사진이 맨 아래에 있다는 보장이 없어 위치로 찾는다.
+  function fillLast(box) {
+    var tiles = Array.prototype.slice.call(box.children);
+    tiles.forEach(function (t) { t.style.gridColumn = ""; });
+    var o = box.getBoundingClientRect();
+    // 칸 위치(모자이크 기준). 확대 중인 칸의 transform은 offset 값에 영향을 주지 않는다
+    var at = tiles.map(function (t) { return { t: t, x: t.offsetLeft, y: t.offsetTop, r: t.offsetLeft + t.offsetWidth, b: t.offsetTop + t.offsetHeight }; });
+    var last = at.reduce(function (a, c) { return c.b > a.b || (c.b === a.b && c.x > a.x) ? c : a; });
+    var edge = at.reduce(function (m, c) { return Math.max(m, c.r); }, 0);
+    var left = at.reduce(function (m, c) { return Math.min(m, c.x); }, Infinity);
+    // 오른쪽 같은 높이에 다른 사진이 있으면(여러 줄짜리 칸 옆) 건드리지 않는다
+    var blocked = at.some(function (c) { return c !== last && c.x >= last.r && c.y < last.b && c.b > last.y; });
+    if (blocked || last.r >= edge - 1) return;
+    var cols = getComputedStyle(box).gridTemplateColumns.split(" ").length;
+    var gap = parseFloat(getComputedStyle(box).columnGap) || GAP;
+    var colW = (o.width + gap) / cols;
+    last.t.style.gridColumn = (Math.round((last.x - left) / colW) + 1) + " / -1";
+  }
+  var fillObs = window.ResizeObserver && new ResizeObserver(function (es) { es.forEach(function (e) { fillLast(e.target); }); });
+  Array.prototype.forEach.call(boxes, function (b) { if (fillObs) fillObs.observe(b); else fillLast(b); });
+
+  // 미리보기 창은 처음 열 때 한 번만 만든다
+  var lb, img, cap, count, stage, tiles = [], cur = 0, busy = false, x0 = null, swiped = false;
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="';
+
+  function build() {
+    lb = document.createElement("dialog");
+    lb.className = "lb";
+    lb.setAttribute("aria-label", "사진 미리보기");
+    lb.innerHTML = '<div class="lb-in"><div class="lb-bar"><span class="lb-count"></span>' +
+      '<button type="button" class="close" aria-label="닫기">' + ICON + 'M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="lb-stage"><img alt="">' +
+      '<button type="button" class="prev" aria-label="이전 사진">' + ICON + 'M15 5l-7 7 7 7"/></svg></button>' +
+      '<button type="button" class="next" aria-label="다음 사진">' + ICON + 'M9 5l7 7-7 7"/></svg></button></div>' +
+      '<p class="lb-cap"></p></div>';
+    document.body.appendChild(lb);
+    img = lb.querySelector(".lb-stage img");
+    cap = lb.querySelector(".lb-cap");
+    count = lb.querySelector(".lb-count");
+    stage = lb.querySelector(".lb-stage");
+    lb.querySelector(".close").addEventListener("click", close);
+    lb.querySelector(".prev").addEventListener("click", function () { step(-1); });
+    lb.querySelector(".next").addEventListener("click", function () { step(1); });
+    lb.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+    lb.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+    // 사진과 버튼 바깥(어두운 부분)을 누르면 닫기
+    lb.addEventListener("click", function (e) {
+      if (swiped) { swiped = false; return; }
+      if (e.target === lb || e.target === stage || e.target.classList.contains("lb-in")) close();
+    });
+    // 휴대폰: 옆으로 밀어 넘기기
+    stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; swiped = false; });
+    stage.addEventListener("pointerup", function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 50) { swiped = true; step(dx < 0 ? 1 : -1); }
+    });
+  }
+
+  function show(i) {
+    cur = (i + tiles.length) % tiles.length;
+    var t = tiles[cur];
+    img.src = t.href;
+    img.alt = t.querySelector("img").alt;
+    cap.textContent = t.dataset.cap || "";
+    var sm = document.createElement("small");
+    sm.textContent = t.dataset.meta || "";
+    cap.appendChild(sm);
+    count.textContent = (cur + 1) + " / " + tiles.length;
+  }
+
+  function moving() { return !(still && still.matches) && img.animate; }
+  // 누른 칸 위치에서 미리보기 위치로(reverse면 반대로) 옮겨 가는 움직임
+  function flip(tile, reverse) {
+    if (!moving() || !tile) return Promise.resolve();
+    var a = tile.getBoundingClientRect(), b = img.getBoundingClientRect();
+    if (!b.width) return Promise.resolve();
+    var s = Math.max(a.width / b.width, a.height / b.height);
+    var x = (b.width - a.width / s) / 2, y = (b.height - a.height / s) / 2;
+    var frames = [
+      { transform: "translate(" + (a.left + a.width / 2 - b.left - b.width / 2) + "px," + (a.top + a.height / 2 - b.top - b.height / 2) + "px) scale(" + s + ")",
+        clipPath: "inset(" + y + "px " + x + "px)", borderRadius: "8px" },
+      { transform: "none", clipPath: "inset(0)", borderRadius: "6px" }
+    ];
+    if (reverse) frames.reverse();
+    var ms = reverse ? 240 : 320;
+    var an = img.animate(frames, { duration: ms, easing: "cubic-bezier(.2,.7,.2,1)", fill: reverse ? "forwards" : "none" });
+    // 백그라운드 탭 등에서 애니메이션이 늦게 끝나도 열고 닫기가 막히지 않게 시간 상한을 둔다
+    return Promise.race([an.finished, new Promise(function (ok) { setTimeout(ok, ms + 80); })]);
+  }
+  function ready() {
+    if (img.complete) return Promise.resolve();
+    return new Promise(function (ok) { img.onload = img.onerror = ok; });
+  }
+
+  function open(tile) {
+    if (busy) return;
+    if (!lb) build();
+    busy = true;
+    tiles = Array.prototype.slice.call(tile.parentNode.querySelectorAll(".tile"));
+    lb.classList.toggle("single", tiles.length < 2);
+    show(tiles.indexOf(tile));
+    lb.classList.add("fade");
+    lb.showModal();
+    ready().then(function () { return flip(tile, false); }).then(function () { busy = false; }, function () { busy = false; });
+  }
+  function close() {
+    if (busy || !lb.open) return;
+    busy = true;
+    var t = tiles[cur], r = t.getBoundingClientRect();
+    var visible = r.bottom > 0 && r.top < innerHeight;
+    if (visible) lb.classList.remove("fade");
+    (visible ? flip(t, true) : Promise.resolve()).catch(function () {}).then(function () {
+      lb.close();
+      if (img.getAnimations) img.getAnimations().forEach(function (an) { an.cancel(); });
+      t.focus({ preventScroll: !visible });
+      busy = false;
+    });
+  }
+  function step(d) {
+    if (busy || tiles.length < 2) return;
+    show(cur + d);
+    if (moving()) img.animate([{ opacity: 0, transform: "translateX(" + d * 24 + "px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".mosaic .tile");
+    // 새 탭 열기(Ctrl·Cmd·Shift·가운데 클릭)는 그대로 둔다. dialog를 못 쓰는 브라우저도 원본 링크로 연다
+    if (!t || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+    e.preventDefault();
+    open(t);
+  });
+})();

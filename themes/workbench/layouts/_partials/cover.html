@@ -8,7 +8,8 @@
 {{- with $p.Params.image -}}
   {{- $src = . -}}
 {{- else -}}
-  {{- with findRESubmatch `<img[^>]*?\ssrc="([^"]+)"` $p.Content 1 -}}
+  {{- /* 모자이크 사진은 줄인 사진(src) 대신 원본(data-full)을 쓴다 */ -}}
+  {{- with findRESubmatch `<img[^>]*?\s(?:data-full|src)="([^"]+)"` $p.Content 1 -}}
     {{- $src = index (index . 0) 1 | htmlUnescape -}}
   {{- end -}}
 {{- end -}}
