@@ -71,6 +71,6 @@ series = "series"
 [markup.goldmark.renderer]
 unsafe = true
 
-# 코드 블록은 테마 CSS의 어두운 상자 색으로 통일한다(문법 색상 미사용)
+# 코드 블록 문법 색상은 테마 CSS(workbench.css 끝의 github-dark)로 입힌다
 [markup.highlight]
 noClasses = false
