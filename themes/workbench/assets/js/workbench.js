@@ -109,10 +109,20 @@
 
 // 사진 모자이크(숏코드 mosaic): 마지막 줄 채우기와 클릭 미리보기.
 // 칸은 원본 사진 링크(<a href>)라서 스크립트가 없어도 원본은 열린다.
+// 본문의 일반 이미지(![설명](경로))도 같은 미리보기로 크게 본다. 링크로 감싼 이미지는 링크를 그대로 둔다.
 (function () {
   "use strict";
   var boxes = document.querySelectorAll(".mosaic");
-  if (!boxes.length) return;
+  var pics = Array.prototype.filter.call(document.querySelectorAll(".prose img"), function (p) {
+    return !p.closest("a, .mosaic");
+  });
+  if (!boxes.length && !pics.length) return;
+  pics.forEach(function (p) {
+    p.classList.add("zoomable");
+    p.tabIndex = 0;
+    p.setAttribute("role", "button");
+    p.setAttribute("aria-label", (p.alt ? p.alt + " — " : "") + "크게 보기");
+  });
   var GAP = 6;
 
   // 마지막 줄이 비면 그 줄 맨 오른쪽 사진을 넓혀 줄 끝까지 채운다(열 수가 바뀌면 다시 계산).
@@ -180,14 +190,22 @@
     });
   }
 
+  // 모자이크 칸(<a>)과 본문 이미지(<img>)를 같은 방식으로 다룬다
+  function info(t) {
+    if (t.tagName !== "IMG") return { src: t.href, alt: t.querySelector("img").alt, cap: t.dataset.cap || "", meta: t.dataset.meta || "" };
+    var src = t.currentSrc || t.src;
+    var name = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() || "");
+    return { src: src, alt: t.alt, cap: t.title || t.alt || "", meta: name + (t.naturalWidth ? " · " + t.naturalWidth + "×" + t.naturalHeight : "") };
+  }
+
   function show(i) {
     cur = (i + tiles.length) % tiles.length;
-    var t = tiles[cur];
-    img.src = t.href;
-    img.alt = t.querySelector("img").alt;
-    cap.textContent = t.dataset.cap || "";
+    var t = info(tiles[cur]);
+    img.src = t.src;
+    img.alt = t.alt;
+    cap.textContent = t.cap;
     var sm = document.createElement("small");
-    sm.textContent = t.dataset.meta || "";
+    sm.textContent = t.meta;
     cap.appendChild(sm);
     count.textContent = (cur + 1) + " / " + tiles.length;
   }
@@ -220,7 +238,8 @@
     if (busy) return;
     if (!lb) build();
     busy = true;
-    tiles = Array.prototype.slice.call(tile.parentNode.querySelectorAll(".tile"));
+    // 모자이크는 같은 모자이크 안에서, 본문 이미지는 본문 이미지끼리 넘겨 본다
+    tiles = tile.tagName === "IMG" ? pics : Array.prototype.slice.call(tile.parentNode.querySelectorAll(".tile"));
     lb.classList.toggle("single", tiles.length < 2);
     show(tiles.indexOf(tile));
     lb.classList.add("fade");
@@ -247,9 +266,16 @@
   }
 
   document.addEventListener("click", function (e) {
-    var t = e.target.closest && e.target.closest(".mosaic .tile");
+    var t = e.target.closest && e.target.closest(".mosaic .tile, .prose img.zoomable");
     // 새 탭 열기(Ctrl·Cmd·Shift·가운데 클릭)는 그대로 둔다. dialog를 못 쓰는 브라우저도 원본 링크로 연다
     if (!t || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+    e.preventDefault();
+    open(t);
+  });
+  // 본문 이미지는 링크가 아니라서 키보드(Enter·Space)로 여는 길을 따로 둔다
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if ((e.key !== "Enter" && e.key !== " ") || !t.classList || !t.classList.contains("zoomable") || !window.HTMLDialogElement) return;
     e.preventDefault();
     open(t);
   });

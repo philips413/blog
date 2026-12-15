@@ -162,6 +162,8 @@ main > .grid:last-child{padding-bottom:64px}
 .prose blockquote{margin:1.4em 0;padding:4px 18px;border-left:3px solid var(--accent);color:var(--muted)}
 .prose blockquote p:last-child{margin-bottom:0}
 .prose img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.prose img.zoomable{cursor:zoom-in}
+.prose img.zoomable:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .prose hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
 .prose code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:.14em .4em;border-radius:5px}
 .prose pre{background:var(--pre-bg);color:var(--pre-fg);padding:16px 18px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.65}
