@@ -6,7 +6,7 @@
 #   메시지를 빼면 "블로그 업데이트 YYYY-MM-DD HH:MM"
 set -euo pipefail
 
-KEEP=(manito address)   # public에 Hugo 밖에서 따로 올린 폴더. 빌드할 때 지우지 않고 보존
+KEEP=(manito address wedding)   # public에 Hugo 밖에서 따로 올린 폴더. 빌드할 때 지우지 않고 보존
 SOURCE_PATHS=(content assets themes hugo.toml scripts archetypes public deploy.sh .gitattributes .gitignore README.md)
 SITE_URL="https://philips413.github.io"
 PAGES_REPO="philips413/philips413.github.io"

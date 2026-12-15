@@ -149,7 +149,7 @@ path = "/post/church/**"
 스크립트가 하는 일:
 
 1. **사전 확인**: hugo·python 설치, `public/`이 브랜치에 있는지, 원격에 받지 않은 커밋이 없는지 확인합니다.
-2. **클린 빌드**: `public/`을 비우고 `hugo -D`로 다시 만듭니다. Hugo 밖에서 따로 올린 `manito/`, `address/`는 보존합니다.
+2. **클린 빌드**: `public/`을 비우고 `hugo -D`로 다시 만듭니다. Hugo 밖에서 따로 올린 `manito/`, `address/`, `wedding/`(모바일 청첩장)은 보존합니다.
 3. **점검**: `scripts/check_site.py`로 깨진 링크, 빠진 글, 숨긴 글 노출, 검색 인덱스를 확인합니다. 문제가 있으면 멈춥니다.
 4. **확인**: 바뀐 파일 목록을 보여주고 묻습니다. 바뀐 것이 없으면 "올릴 변경이 없습니다"로 끝납니다.
 5. **커밋·push**: `public/`(사이트)을 먼저, 그다음 원본 블로그를 올립니다. 원본은 `content`, `assets`, `themes`, `hugo.toml`, `scripts`, `archetypes`, `public`, `deploy.sh`, `.gitattributes`, `.gitignore`, `README.md`만 커밋합니다.
