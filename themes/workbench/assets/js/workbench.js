@@ -148,7 +148,7 @@
   Array.prototype.forEach.call(boxes, function (b) { if (fillObs) fillObs.observe(b); else fillLast(b); });
 
   // 미리보기 창은 처음 열 때 한 번만 만든다
-  var lb, img, cap, count, stage, tiles = [], cur = 0, busy = false, x0 = null, swiped = false;
+  var lb, img, cap, count, stage, tiles = [], cur = 0, busy = false, x0 = null, y0 = 0, swiped = false;
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="';
 
@@ -181,12 +181,12 @@
       if (e.target === lb || e.target === stage || e.target.classList.contains("lb-in")) close();
     });
     // 휴대폰: 옆으로 밀어 넘기기
-    stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; swiped = false; });
+    stage.addEventListener("pointerdown", function (e) { x0 = e.clientX; y0 = e.clientY; swiped = false; });
     stage.addEventListener("pointerup", function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0;
       x0 = null;
-      if (Math.abs(dx) > 50) { swiped = true; step(dx < 0 ? 1 : -1); }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; step(dx < 0 ? 1 : -1); }
     });
   }
 
