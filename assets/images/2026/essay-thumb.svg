@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Noto Serif KR">
+<rect width="640" height="360" fill="#fbf5ea"/>
+<rect x="0" y="0" width="8" height="360" fill="#b8653a"/>
+<text x="52" y="204" font-size="100" font-weight="700" fill="#3a2c24" letter-spacing="-4">에세이</text>
+<path d="M58 244 C100 232 128 256 170 244 S242 232 284 244" fill="none" stroke="#b8653a" stroke-width="7" stroke-linecap="round"/>
+<!-- 원고 -->
+<g transform="translate(396,56) rotate(5 90 124)">
+  <rect x="10" y="12" width="180" height="240" rx="10" fill="#ead9c0"/>
+  <rect x="0" y="0" width="180" height="240" rx="10" fill="#fff" stroke="#d9c3a5" stroke-width="3"/>
+  <g stroke="#cdb799" stroke-width="8" stroke-linecap="round">
+    <line x1="28" y1="48" x2="152" y2="48"/><line x1="28" y1="84" x2="152" y2="84"/>
+    <line x1="28" y1="120" x2="136" y2="120"/><line x1="28" y1="156" x2="76" y2="156"/>
+  </g>
+</g>
+<!-- 연필: 끝이 마지막 줄에 닿는다 -->
+<g transform="translate(476,222) rotate(-42)">
+  <path d="M0 0 L34 -15 L34 15 Z" fill="#f0d3ae"/>
+  <path d="M0 0 L13 -5.8 L13 5.8 Z" fill="#3a2c24"/>
+  <rect x="34" y="-15" width="118" height="30" fill="#b8653a"/>
+  <rect x="34" y="-5" width="118" height="10" fill="#cf8055"/>
+  <rect x="152" y="-15" width="12" height="30" fill="#d8c9b4"/>
+  <path d="M164 -15 h12 a10 10 0 0 1 10 10 v10 a10 10 0 0 1 -10 10 h-12 Z" fill="#e6a48c"/>
+</g>
+</svg>
