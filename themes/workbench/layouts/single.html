@@ -13,6 +13,19 @@
     {{- range .GetTerms "series" }}<a href="{{ .RelPermalink }}">시리즈 · {{ .Title }}</a>{{ end }}
   </p>
   {{- end }}
+  {{- range .GetTerms "series" }}
+  {{- $posts := .Pages.ByDate }}
+  {{- if gt (len $posts) 1 }}
+  <details class="series">
+    <summary>시리즈의 다른 글 <span>{{ range $i, $p := $posts }}{{ if eq $p $ }}{{ add $i 1 }}{{ end }}{{ end }}/{{ len $posts }}</span></summary>
+    <ol>
+      {{- range $posts }}
+      <li>{{ if eq . $ }}<b aria-current="page">{{ .Title }}</b>{{ else }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</li>
+      {{- end }}
+    </ol>
+  </details>
+  {{- end }}
+  {{- end }}
   {{- /* 큰 소제목이 2개 이상이면 목차를 보여준다 */}}
   {{ if ge (len (findRE `<h2[\s>]` .Content)) 2 }}
   <nav class="toc" aria-label="목차"><b>목차</b>{{ .TableOfContents }}</nav>

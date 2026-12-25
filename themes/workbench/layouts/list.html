@@ -13,7 +13,10 @@
   <p>{{ len .Pages }}편의 글</p>
 </header>
 {{ if or (eq .Kind "section") (and (eq .Kind "term") (eq .Data.Plural "categories")) }}{{ partial "tabs.html" . }}{{ end }}
-{{ $pager := .Paginate .Pages -}}
-{{ partial "cards.html" $pager.Pages }}
-{{ partial "pagination.html" $pager }}
+{{ range .Pages.GroupByDate "2006" -}}
+<section class="year">
+  <h2>{{ .Key }}</h2>
+  {{ partial "rows.html" (dict "pages" .Pages "fmt" "01.02") }}
+</section>
+{{ end }}
 {{- end }}

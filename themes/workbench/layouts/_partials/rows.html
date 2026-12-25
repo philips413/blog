@@ -1,0 +1,13 @@
+{{- /* 글 한 줄 목록. 인자: dict "pages" 글 목록, "fmt" 날짜 형식 */ -}}
+<ul class="rows">
+  {{- range .pages }}
+  <li class="post">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format $.fmt }}</time>
+    <a class="row-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- range first 1 (.GetTerms "categories") }}
+    <a class="cat" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
+    {{- partial "cover.html" . | strings.TrimSpace | safeHTML }}
+  </li>
+  {{- end }}
+</ul>

@@ -6,7 +6,7 @@
 - 원본 글마다 결과 페이지가 있는지
 - hugo.toml의 cascade로 숨긴(render = "never") 글은 결과에 없는지
 - 검색 인덱스(index.json)가 올바르고 글 수가 맞는지
-- 주요 화면(홈, 2페이지, 글 목록, 분류, 404)이 있는지
+- 주요 화면(홈, 글 목록, 분류, 404)이 있는지
 문제가 하나라도 있으면 종료 코드 1을 돌려준다.
 """
 import argparse
@@ -89,7 +89,7 @@ def main(out: Path, content: Path, ignore=()):
     except (OSError, ValueError) as e:
         errors.append(f"검색 인덱스 오류: {e}")
 
-    for need in ["index.html", "page/2/index.html", "post/index.html", "categories/index.html",
+    for need in ["index.html", "post/index.html", "categories/index.html",
                  "tags/index.html", "series/index.html", "404.html", "index.xml", "sitemap.xml"]:
         if not (out / need).exists():
             errors.append(f"필수 페이지 없음: {need}")

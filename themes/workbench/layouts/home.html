@@ -1,7 +1,18 @@
 {{ define "main" -}}
 {{ partial "profile.html" . }}
-{{ partial "tabs.html" . }}
-{{ $pager := .Paginate (where site.RegularPages "Section" "post") -}}
-{{ partial "cards.html" $pager.Pages }}
-{{ partial "pagination.html" $pager }}
+<section class="home-sec">
+  <h2>최근 글</h2>
+  {{ partial "rows.html" (dict "pages" (first 5 (where site.RegularPages "Section" "post").ByDate.Reverse) "fmt" "2006.01.02") }}
+</section>
+{{ with site.GetPage "/series" -}}
+<section class="home-sec">
+  <h2>시리즈</h2>
+  <ul class="rows">
+    {{- range .Pages.ByDate.Reverse }}
+    <li><a class="row-title" href="{{ .RelPermalink }}">{{ .Title }}</a><small>{{ len .Pages }}편</small></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+<p class="home-all"><a class="btn" href="{{ "post/" | relURL }}">전체 글 보기 →</a></p>
 {{- end }}

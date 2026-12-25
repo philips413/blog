@@ -17,17 +17,12 @@
     });
   }
 
-  // 카드 대표 이미지(주로 외부 주소)를 못 불러오면 사진 영역을 뺀다
-  function dropImage(img) {
-    var card = img.closest(".card");
-    if (card) card.classList.remove("has-img");
-    img.remove();
-  }
+  // 글 목록 썸네일(주로 외부 주소)을 못 불러오면 뺀다
   document.addEventListener("error", function (e) {
-    if (e.target && e.target.matches && e.target.matches("img.card-img")) dropImage(e.target);
+    if (e.target && e.target.matches && e.target.matches("img.row-img")) e.target.remove();
   }, true);
-  Array.prototype.forEach.call(document.querySelectorAll("img.card-img"), function (img) {
-    if (img.complete && img.naturalWidth === 0 && img.currentSrc) dropImage(img);
+  Array.prototype.forEach.call(document.querySelectorAll("img.row-img"), function (img) {
+    if (img.complete && img.naturalWidth === 0 && img.currentSrc) img.remove();
   });
 
   // 검색
